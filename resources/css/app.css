@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Minute Burger Brand Variables ===== */
+:root {
+    --mb-red: #DC2626;
+    --mb-red-dark: #B91C1C;
+    --mb-yellow: #FBBF24;
+    --mb-yellow-dark: #F59E0B;
+    --mb-black: #1A1A1A;
+}
+
+/* ===== Base Styles ===== */
+@layer base {
+    body {
+        @apply bg-gray-100 text-gray-900 antialiased;
+        font-family: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    }
+}
+
+/* ===== Custom Components ===== */
+@layer components {
+
+    /* Form inputs - consistent focus ring */
+    .form-input {
+        @apply block w-full rounded-xl border-gray-300 shadow-sm font-bold
+               focus:border-red-600 focus:ring-red-600
+               placeholder:text-gray-300 placeholder:font-normal
+               transition duration-150;
+    }
+
+    /* Stat card with hover lift */
+    .stat-card {
+        @apply bg-white rounded-2xl p-5 shadow-sm hover:-translate-y-1 transition-transform duration-200;
+    }
+
+    /* Action buttons */
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2
+               px-5 py-2.5 bg-red-600 hover:bg-red-700
+               text-white font-black rounded-xl text-sm uppercase tracking-wider
+               shadow-md transition-all duration-200 active:scale-95;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2
+               px-5 py-2.5 bg-yellow-400 hover:bg-yellow-500
+               text-red-900 font-black rounded-xl text-sm uppercase tracking-wider
+               shadow-md transition-all duration-200 active:scale-95;
+    }
+
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2
+               px-5 py-2.5 bg-gray-100 hover:bg-gray-200
+               text-gray-700 font-black rounded-xl text-sm uppercase tracking-wider
+               transition-all duration-200 active:scale-95;
+    }
+
+    /* Table styles */
+    .data-table thead th {
+        @apply px-6 py-3.5 bg-gray-800 text-white text-[10px] font-black uppercase tracking-widest text-left;
+    }
+
+    .data-table tbody tr {
+        @apply hover:bg-yellow-50 transition-colors duration-100 border-b border-gray-50;
+    }
+
+    .data-table tbody td {
+        @apply px-6 py-3.5 text-sm font-medium text-gray-700;
+    }
+
+    /* Status badges */
+    .badge-ok {
+        @apply inline-flex items-center gap-1 px-2.5 py-1
+               bg-green-100 text-green-700 text-[10px] font-black
+               rounded-full uppercase border border-green-200;
+    }
+
+    .badge-low {
+        @apply inline-flex items-center gap-1 px-2.5 py-1
+               bg-red-100 text-red-700 text-[10px] font-black
+               rounded-full uppercase border border-red-200;
+    }
+
+    /* Alert boxes */
+    .alert-success {
+        @apply flex items-center gap-3 p-4 bg-green-50 border border-green-200
+               rounded-xl text-green-800 font-bold text-sm shadow-sm;
+    }
+
+    .alert-error {
+        @apply flex items-center gap-3 p-4 bg-red-50 border border-red-200
+               rounded-xl text-red-800 font-bold text-sm shadow-sm;
+    }
+
+    /* Card container */
+    .card {
+        @apply bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden;
+    }
+}
+
+/* ===== Focus Styles ===== */
+input:focus,
+select:focus,
+textarea:focus {
+    @apply ring-2 ring-red-600 border-red-600 outline-none;
+}
+
+/* ===== Custom Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+    @apply bg-red-500 rounded-full;
+}
+
+/* ===== Pagination Styling ===== */
+nav[role="navigation"] span[aria-current="page"] span {
+    @apply bg-red-600 text-white border-red-600 font-black;
+}
+
+nav[role="navigation"] a {
+    @apply font-bold text-gray-600 hover:text-red-600 hover:border-red-300 transition;
+}

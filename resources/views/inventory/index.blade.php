@@ -1,0 +1,105 @@
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex items-center justify-between">
+            <h2 class="font-black text-xl text-gray-800 uppercase italic leading-tight">
+                Product <span class="text-red-600">Masterlist</span>
+            </h2>
+            <a href="{{ route('inventory.create') }}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-sm uppercase tracking-wider shadow-md transition-all duration-200 active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Add Product
+            </a>
+        </div>
+    </x-slot>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="px-6 py-3.5 text-left text-[10px] font-black uppercase tracking-widest">#</th>
+                        <th class="px-6 py-3.5 text-left text-[10px] font-black uppercase tracking-widest">Product Name</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Stock</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Threshold</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Unit Cost</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Expiry</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Status</th>
+                        <th class="px-6 py-3.5 text-right text-[10px] font-black uppercase tracking-widest">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    @forelse($products as $product)
+                    <tr class="hover:bg-yellow-50 transition-colors duration-100">
+                        <td class="px-6 py-3.5 text-xs font-bold text-gray-400">{{ $loop->iteration }}</td>
+                        <td class="px-6 py-3.5">
+                            <span class="font-black text-sm text-gray-900 uppercase">{{ $product->product_name }}</span>
+                        </td>
+                        <td class="px-6 py-3.5 text-center font-black text-base {{ $product->current_quantity <= $product->stock_status ? 'text-red-600' : 'text-gray-800' }}">
+                            {{ $product->current_quantity }}
+                        </td>
+                        <td class="px-6 py-3.5 text-center text-sm font-bold text-gray-500">
+                            {{ $product->stock_status }}
+                        </td>
+                        <td class="px-6 py-3.5 text-center text-sm font-bold text-gray-600">
+                            ₱{{ number_format($product->unit_cost, 2) }}
+                        </td>
+                        <td class="px-6 py-3.5 text-center text-xs font-bold text-gray-500">
+                            {{ $product->expiration_date ? $product->expiration_date->format('M d, Y') : '—' }}
+                        </td>
+                        <td class="px-6 py-3.5 text-center">
+                            @if($product->current_quantity <= $product->stock_status)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-red-100 text-red-700 text-[10px] font-black rounded-full uppercase border border-red-200">
+                                    <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
+                                    Low Stock
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-green-100 text-green-700 text-[10px] font-black rounded-full uppercase border border-green-200">
+                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                                    OK
+                                </span>
+                            @endif
+                        </td>
+                        <td class="px-6 py-3.5 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('inventory.show', $product) }}"
+                                   class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-black rounded-lg uppercase transition">
+                                    View
+                                </a>
+                                <a href="{{ route('inventory.edit', $product) }}"
+                                   class="px-3 py-1.5 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 text-xs font-black rounded-lg uppercase transition">
+                                    Edit
+                                </a>
+                                <form action="{{ route('inventory.destroy', $product) }}" method="POST"
+                                      onsubmit="return confirm('Delete this product? This cannot be undone.')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit"
+                                            class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-black rounded-lg uppercase transition">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="8" class="px-6 py-16 text-center">
+                            <div class="flex flex-col items-center gap-3 text-gray-400">
+                                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                </svg>
+                                <p class="font-black uppercase text-sm">No products found</p>
+                                <a href="{{ route('inventory.create') }}"
+                                   class="px-4 py-2 bg-red-600 text-white font-black rounded-xl text-xs uppercase shadow-md hover:bg-red-700 transition">
+                                    Add First Product
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</x-app-layout>
