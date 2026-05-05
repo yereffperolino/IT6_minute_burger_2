@@ -7,24 +7,47 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    protected $fillable = ['product_name', 'current_quantity', 'expiration_date', 'unit_cost', 'stock_status'];
+    protected $primaryKey = 'product_id';
 
-    protected $casts = [
-        'expiration_date' => 'date',
+    protected $fillable = [
+        'product_name',
+        'category',
+        'unit_type',
+        'min_stock_level',
+        'total_quantity',
     ];
+
+    // ── Relationships ──────────────────────────────────────────────
 
     public function deliveryDetails(): HasMany
     {
-        return $this->hasMany(DeliveryDetail::class);
+        return $this->hasMany(DeliveryDetail::class, 'product_id', 'product_id');
+    }
+
+    /** Active batches with remaining stock, ordered FIFO (earliest expiry first) */
+    public function activeBatches(): HasMany
+    {
+        return $this->hasMany(DeliveryDetail::class, 'product_id', 'product_id')
+                    ->where('remaining_stock', '>', 0)
+                    ->orderBy('expiration_date')
+                    ->orderBy('created_at');
     }
 
     public function stockOuts(): HasMany
     {
-        return $this->hasMany(StockOut::class);
+        return $this->hasMany(StockOut::class, 'product_id', 'product_id');
     }
+
+    // ── Accessors ──────────────────────────────────────────────────
 
     public function getIsLowStockAttribute(): bool
     {
-        return $this->current_quantity <= $this->stock_status;
+        return $this->total_quantity <= $this->min_stock_level;
+    }
+
+    public function recalculateTotalQuantity(): void
+    {
+        $this->total_quantity = $this->deliveryDetails()->sum('remaining_stock');
+        $this->save();
     }
 }

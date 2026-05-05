@@ -8,7 +8,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Staff extends Model
 {
-    protected $fillable = ['user_id', 'first_name', 'last_name'];
+    protected $primaryKey = 'staff_id';
+
+    protected $fillable = [
+        'user_id',
+        'first_name',
+        'last_name',
+        'role',
+        'email',
+    ];
+
+    // ── Relationships ──────────────────────────────────────────────
 
     public function user(): BelongsTo
     {
@@ -17,11 +27,18 @@ class Staff extends Model
 
     public function deliveryHeaders(): HasMany
     {
-        return $this->hasMany(DeliveryHeader::class);
+        return $this->hasMany(DeliveryHeader::class, 'staff_id', 'staff_id');
     }
 
     public function stockOuts(): HasMany
     {
-        return $this->hasMany(StockOut::class);
+        return $this->hasMany(StockOut::class, 'staff_id', 'staff_id');
+    }
+
+    // ── Accessors ──────────────────────────────────────────────────
+
+    public function getFullNameAttribute(): string
+    {
+        return "{$this->first_name} {$this->last_name}";
     }
 }

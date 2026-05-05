@@ -17,7 +17,6 @@
     
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 
-        
         <div class="bg-white rounded-2xl p-5 shadow-sm border-b-4 border-red-600 hover:-translate-y-1 transition-transform duration-200">
             <div class="flex items-start justify-between">
                 <div>
@@ -33,7 +32,6 @@
             <p class="text-xs text-gray-400 font-medium mt-2">Items in masterlist</p>
         </div>
 
-        
         <div class="bg-white rounded-2xl p-5 shadow-sm border-b-4 border-yellow-400 hover:-translate-y-1 transition-transform duration-200">
             <div class="flex items-start justify-between">
                 <div>
@@ -46,10 +44,9 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-xs text-gray-400 font-medium mt-2">Items below threshold</p>
+            <p class="text-xs text-gray-400 font-medium mt-2">Below min level</p>
         </div>
 
-        
         <div class="bg-white rounded-2xl p-5 shadow-sm border-b-4 border-green-500 hover:-translate-y-1 transition-transform duration-200">
             <div class="flex items-start justify-between">
                 <div>
@@ -62,10 +59,9 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-xs text-gray-400 font-medium mt-2">Total stock value</p>
+            <p class="text-xs text-gray-400 font-medium mt-2">Remaining batch value</p>
         </div>
 
-        
         <div class="bg-white rounded-2xl p-5 shadow-sm border-b-4 border-gray-400 hover:-translate-y-1 transition-transform duration-200">
             <div class="flex items-start justify-between">
                 <div>
@@ -108,9 +104,66 @@
     </div>
 
     
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    
+    <?php if($expirationAlerts->isNotEmpty()): ?>
+    <div class="mb-6 bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden">
+        <div class="px-6 py-4 bg-orange-50 border-b border-orange-200 flex items-center gap-2">
+            <svg class="w-5 h-5 text-orange-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <h3 class="font-black text-orange-800 text-sm uppercase tracking-wider">
+                Expiration Alerts — <?php echo e($expirationAlerts->count()); ?> batch<?php echo e($expirationAlerts->count() != 1 ? 'es' : ''); ?>
+
+            </h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="bg-orange-50 border-b border-orange-100">
+                        <th class="px-5 py-3 text-left text-[10px] font-black text-orange-700 uppercase tracking-widest">Product</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black text-orange-700 uppercase tracking-widest">Expiry Date</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black text-orange-700 uppercase tracking-widest">Days Left</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black text-orange-700 uppercase tracking-widest">Remaining Stock</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-orange-50">
+                    <?php $__currentLoopData = $expirationAlerts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $alert): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <tr class="hover:bg-orange-50 transition-colors">
+                        <td class="px-5 py-3 font-black text-sm text-gray-900 uppercase">
+                            <?php echo e($alert->Product_Name ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center">
+                            <?php $expiry = \Carbon\Carbon::parse($alert->Expiration_Date); ?>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase border
+                                <?php echo e($expiry->isPast() ? 'bg-red-100 text-red-700 border-red-200' : 'bg-orange-100 text-orange-700 border-orange-200'); ?>">
+                                <?php echo e($expiry->format('M d, Y')); ?>
+
+                            </span>
+                        </td>
+                        <td class="px-5 py-3 text-center font-black text-sm
+                            <?php echo e(($alert->Days_Left ?? 1) < 0 ? 'text-red-600' : 'text-orange-600'); ?>">
+                            <?php echo e(isset($alert->Days_Left)
+                                ? ($alert->Days_Left < 0 ? 'Expired' : $alert->Days_Left . 'd left')
+                                : '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center font-black text-sm text-gray-800">
+                            <?php echo e($alert->Remaining_Stock ?? '—'); ?>
+
+                        </td>
+                    </tr>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="font-black text-gray-800 uppercase text-sm tracking-wider">Current Inventory Status</h3>
+            <h3 class="font-black text-gray-800 uppercase text-sm tracking-wider">Current Inventory</h3>
             <a href="<?php echo e(route('inventory.index')); ?>" class="text-xs font-black text-red-600 hover:text-red-700 uppercase tracking-wider transition">
                 View All →
             </a>
@@ -119,9 +172,9 @@
         <?php if($lowStockCount > 0): ?>
             <div class="mx-6 mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-bold">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 2.502-3V5c0-1.333-.962-3-2.502-3H5.062C3.522 2 2.56 3.667 2.56 5v14c0 1.333.962 3 2.502 3z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                ⚠ <?php echo e($lowStockCount); ?> product(s) are below the low stock threshold. Restock soon!
+                ⚠ <?php echo e($lowStockCount); ?> product(s) are below the minimum stock level. Restock soon!
             </div>
         <?php endif; ?>
 
@@ -130,9 +183,9 @@
                 <thead>
                     <tr class="bg-gray-800 text-white">
                         <th class="px-6 py-3 text-left text-[10px] font-black uppercase tracking-widest">Product</th>
-                        <th class="px-6 py-3 text-center text-[10px] font-black uppercase tracking-widest">Current Stock</th>
-                        <th class="px-6 py-3 text-center text-[10px] font-black uppercase tracking-widest">Threshold</th>
-                        <th class="px-6 py-3 text-center text-[10px] font-black uppercase tracking-widest">Unit Cost</th>
+                        <th class="px-6 py-3 text-left text-[10px] font-black uppercase tracking-widest">Category</th>
+                        <th class="px-6 py-3 text-center text-[10px] font-black uppercase tracking-widest">Total Stock</th>
+                        <th class="px-6 py-3 text-center text-[10px] font-black uppercase tracking-widest">Min Level</th>
                         <th class="px-6 py-3 text-center text-[10px] font-black uppercase tracking-widest">Status</th>
                         <th class="px-6 py-3 text-right text-[10px] font-black uppercase tracking-widest">Action</th>
                     </tr>
@@ -142,21 +195,25 @@
                     <tr class="hover:bg-yellow-50 transition-colors duration-100">
                         <td class="px-6 py-3.5">
                             <span class="font-black text-sm text-gray-900 uppercase"><?php echo e($product->product_name); ?></span>
+                            <?php if($product->unit_type): ?>
+                                <span class="text-[10px] text-gray-400 font-medium ml-1">(<?php echo e($product->unit_type); ?>)</span>
+                            <?php endif; ?>
                         </td>
-                        <td class="px-6 py-3.5 text-center font-black text-lg <?php echo e($product->current_quantity <= $product->stock_status ? 'text-red-600' : 'text-gray-800'); ?>">
-                            <?php echo e($product->current_quantity); ?>
+                        <td class="px-6 py-3.5 text-xs font-medium text-gray-500">
+                            <?php echo e($product->category ?? '—'); ?>
+
+                        </td>
+                        <td class="px-6 py-3.5 text-center font-black text-lg
+                            <?php echo e($product->total_quantity <= $product->min_stock_level ? 'text-red-600' : 'text-gray-800'); ?>">
+                            <?php echo e($product->total_quantity); ?>
 
                         </td>
                         <td class="px-6 py-3.5 text-center text-sm font-bold text-gray-500">
-                            <?php echo e($product->stock_status); ?>
-
-                        </td>
-                        <td class="px-6 py-3.5 text-center text-sm font-bold text-gray-600">
-                            ₱<?php echo e(number_format($product->unit_cost, 2)); ?>
+                            <?php echo e($product->min_stock_level); ?>
 
                         </td>
                         <td class="px-6 py-3.5 text-center">
-                            <?php if($product->current_quantity <= $product->stock_status): ?>
+                            <?php if($product->total_quantity <= $product->min_stock_level): ?>
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-red-100 text-red-700 text-[10px] font-black rounded-full uppercase border border-red-200">
                                     <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
                                     Low Stock
@@ -178,13 +235,8 @@
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                     <tr>
                         <td colspan="6" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center gap-2 text-gray-400">
-                                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                                </svg>
-                                <p class="font-bold uppercase text-sm">No products in inventory</p>
-                                <a href="<?php echo e(route('inventory.create')); ?>" class="text-red-600 font-black text-xs uppercase hover:underline">Add your first product →</a>
-                            </div>
+                            <p class="font-bold uppercase text-sm text-gray-400">No products in inventory</p>
+                            <a href="<?php echo e(route('inventory.create')); ?>" class="text-red-600 font-black text-xs uppercase hover:underline">Add your first product →</a>
                         </td>
                     </tr>
                     <?php endif; ?>
@@ -192,6 +244,118 @@
             </table>
         </div>
     </div>
+
+    
+    
+    <?php if($inventoryHistory->isNotEmpty()): ?>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+        <div class="px-6 py-4 border-b border-gray-100">
+            <h3 class="font-black text-gray-800 uppercase text-sm tracking-wider">Recent Inventory History</h3>
+            <p class="text-[10px] text-gray-400 mt-0.5">Latest 10 deliveries — view_inventory_history</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="px-5 py-3 text-left text-[10px] font-black uppercase tracking-widest">Product</th>
+                        <th class="px-5 py-3 text-left text-[10px] font-black uppercase tracking-widest">Supplier</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Qty Received</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Remaining</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Expiry</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Delivery Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    <?php $__currentLoopData = $inventoryHistory; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-5 py-3 font-black text-sm text-gray-900 uppercase">
+                            <?php echo e($row->Product_Name ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-xs font-medium text-gray-600">
+                            <?php echo e($row->Supplier_Name ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center font-bold text-sm text-gray-700">
+                            <?php echo e($row->Quantity_Received ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center font-black text-sm
+                            <?php echo e(($row->Remaining_Stock ?? 0) == 0 ? 'text-gray-400' : 'text-gray-900'); ?>">
+                            <?php echo e($row->Remaining_Stock ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center text-xs font-bold text-gray-600">
+                            <?php echo e($row->Expiration_Date ? \Carbon\Carbon::parse($row->Expiration_Date)->format('M d, Y') : '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center text-xs font-bold text-gray-600">
+                            <?php echo e($row->Delivery_Date ? \Carbon\Carbon::parse($row->Delivery_Date)->format('M d, Y') : '—'); ?>
+
+                        </td>
+                    </tr>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    
+    
+    <?php if($wastageHistory->isNotEmpty()): ?>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100">
+            <h3 class="font-black text-gray-800 uppercase text-sm tracking-wider">Today's Wastage</h3>
+            <p class="text-[10px] text-gray-400 mt-0.5">view_wastage_tracking</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="bg-gray-800 text-white">
+                        <th class="px-5 py-3 text-left text-[10px] font-black uppercase tracking-widest">Product</th>
+                        <th class="px-5 py-3 text-left text-[10px] font-black uppercase tracking-widest">Authorized By</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Qty Removed</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Reason</th>
+                        <th class="px-5 py-3 text-center text-[10px] font-black uppercase tracking-widest">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    <?php $__currentLoopData = $wastageHistory; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $row): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-5 py-3 font-black text-sm text-gray-900 uppercase">
+                            <?php echo e($row->Product_Name ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-xs font-medium text-gray-600">
+                            <?php echo e($row->Authorized_By ?? '—'); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center font-black text-sm text-red-600">
+                            -<?php echo e($row->Quantity_Removed ?? 0); ?>
+
+                        </td>
+                        <td class="px-5 py-3 text-center">
+                            <?php $reason = strtolower($row->Reason ?? ''); ?>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase
+                                <?php echo e($reason === 'expired' ? 'bg-orange-100 text-orange-700' :
+                                   ($reason === 'damaged' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700')); ?>">
+                                <?php echo e($row->Reason ?? '—'); ?>
+
+                            </span>
+                        </td>
+                        <td class="px-5 py-3 text-center text-xs font-bold text-gray-600">
+                            <?php echo e($row->Date_removed ? \Carbon\Carbon::parse($row->Date_removed)->format('M d, Y') : '—'); ?>
+
+                        </td>
+                    </tr>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
+
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>

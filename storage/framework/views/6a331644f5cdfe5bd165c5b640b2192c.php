@@ -10,33 +10,33 @@
 <?php $component->withAttributes([]); ?>
      <?php $__env->slot('header', null, []); ?> 
         <div class="flex items-center gap-3">
-            <a href="<?php echo e(route('suppliers.index')); ?>" class="text-gray-400 hover:text-gray-600 transition">
+            <a href="<?php echo e(route('inventory.show', $product)); ?>" class="text-gray-400 hover:text-gray-600 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
             </a>
             <h2 class="font-black text-xl text-gray-800 uppercase italic">
-                Add <span class="text-red-600">Supplier</span>
+                Edit <span class="text-red-600">Product</span>
             </h2>
         </div>
      <?php $__env->endSlot(); ?>
 
-    <div class="max-w-2xl mx-auto">
+    <div class="max-w-xl mx-auto">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="px-6 py-4 bg-red-600 flex items-center gap-3">
-                <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <div class="px-6 py-4 bg-yellow-400 flex items-center gap-3">
+                <div class="w-8 h-8 bg-black/10 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-red-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                     </svg>
                 </div>
                 <div>
-                    <h3 class="font-black text-white uppercase text-sm tracking-wider">New Supplier</h3>
-                    <p class="text-red-200 text-xs">Add a supplier to the network</p>
+                    <h3 class="font-black text-red-900 uppercase text-sm tracking-wider">Editing: <?php echo e($product->product_name); ?></h3>
+                    <p class="text-red-800 text-xs font-medium">Product ID #<?php echo e($product->id); ?></p>
                 </div>
             </div>
 
-            <form action="<?php echo e(route('suppliers.store')); ?>" method="POST" class="p-6 space-y-5">
-                <?php echo csrf_field(); ?>
+            <form action="<?php echo e(route('inventory.update', $product)); ?>" method="POST" class="p-6 space-y-5">
+                <?php echo csrf_field(); ?> <?php echo method_field('PUT'); ?>
 
                 <?php if($errors->any()): ?>
                     <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
@@ -51,37 +51,47 @@
 
                 <div>
                     <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                        Supplier Name <span class="text-red-500">*</span>
+                        Product Name <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="name" value="<?php echo e(old('name')); ?>"
+                    <input type="text" name="product_name" value="<?php echo e(old('product_name', $product->product_name)); ?>"
                            class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                           placeholder="e.g. MB Central Commissary"
                            required>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Phone</label>
-                        <input type="text" name="phone" value="<?php echo e(old('phone')); ?>"
+                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Category</label>
+                        <input type="text" name="category" value="<?php echo e(old('category', $product->category)); ?>"
                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                               placeholder="09XX-XXX-XXXX">
+                               placeholder="e.g. Meat, Buns, Sauces">
                     </div>
                     <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Email</label>
-                        <input type="email" name="email" value="<?php echo e(old('email')); ?>"
+                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Unit Type</label>
+                        <input type="text" name="unit_type" value="<?php echo e(old('unit_type', $product->unit_type)); ?>"
                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                               placeholder="supplier@example.com">
+                               placeholder="e.g. pcs, kg, pack, box">
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
+                        Low Stock Alert Level <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" min="0" name="min_stock_level"
+                           value="<?php echo e(old('min_stock_level', $product->min_stock_level)); ?>"
+                           class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
+                           required>
+                    <p class="text-[10px] text-gray-400 mt-1">Alert when total stock falls at or below this number.</p>
+                </div>
+
                 <div class="flex items-center justify-between pt-4 border-t border-gray-100">
-                    <a href="<?php echo e(route('suppliers.index')); ?>"
+                    <a href="<?php echo e(route('inventory.show', $product)); ?>"
                        class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-black rounded-xl text-sm uppercase tracking-wider transition">
                         Cancel
                     </a>
                     <button type="submit"
                             class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-sm uppercase tracking-wider shadow-md transition-all duration-200 active:scale-95">
-                        Save Supplier
+                        Update Product
                     </button>
                 </div>
             </form>
@@ -97,4 +107,4 @@
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
 <?php endif; ?>
-<?php /**PATH C:\Laravel\it6minuteBurger\resources\views/suppliers/create.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Laravel\it6minuteBurger\resources\views\inventory\edit.blade.php ENDPATH**/ ?>

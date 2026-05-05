@@ -44,7 +44,7 @@
                     <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
                         Supplier Name <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="name" value="{{ old('name') }}"
+                    <input type="text" name="supplier_name" value="{{ old('supplier_name') }}"
                            class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
                            placeholder="e.g. MB Central Commissary"
                            required>
@@ -53,7 +53,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Phone</label>
-                        <input type="text" name="phone" value="{{ old('phone') }}"
+                        <input type="text" name="phone_number" value="{{ old('phone_number') }}"
                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
                                placeholder="09XX-XXX-XXXX">
                     </div>

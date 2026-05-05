@@ -21,8 +21,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="font-black text-red-900 uppercase text-sm tracking-wider">Editing: {{ $supplier->name }}</h3>
-                    <p class="text-red-800 text-xs font-medium">Supplier ID #{{ $supplier->id }}</p>
+                    <h3 class="font-black text-red-900 uppercase text-sm tracking-wider">Editing: {{ $supplier->supplier_name }}</h3>
+                    <p class="text-red-800 text-xs font-medium">Supplier ID #{{ $supplier->supplier_id }}</p>
                 </div>
             </div>
 
@@ -44,7 +44,7 @@
                     <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
                         Supplier Name <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" name="name" value="{{ old('name', $supplier->name) }}"
+                    <input type="text" name="supplier_name" value="{{ old('supplier_name', $supplier->supplier_name) }}"
                            class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
                            required>
                 </div>
@@ -52,7 +52,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Phone</label>
-                        <input type="text" name="phone" value="{{ old('phone', $supplier->phone) }}"
+                        <input type="text" name="phone_number" value="{{ old('phone_number', $supplier->phone_number) }}"
                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
                                placeholder="09XX-XXX-XXXX">
                     </div>

@@ -6,24 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('delivery_headers', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('supplier_id')->constrained('suppliers')->onDelete('cascade');
-            $table->foreignId('staff_id')->constrained('staff')->onDelete('cascade');
+            $table->id('delivery_id');
+            $table->foreignId('supplier_id')
+                  ->constrained('suppliers', 'supplier_id')
+                  ->onDelete('cascade');
+            $table->foreignId('staff_id')
+                  ->constrained('staff', 'staff_id')
+                  ->onDelete('cascade');
+            $table->string('invoice_num');
             $table->date('delivery_date');
-            $table->string('invoice_number');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('delivery_headers');

@@ -6,25 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->id();
+            $table->id('product_id');
             $table->string('product_name');
-            $table->integer('current_quantity')->default(0);
-            $table->date('expiration_date')->nullable();
-            $table->decimal('unit_cost', 10, 2);
-            $table->integer('stock_status')->default(10);
+            $table->string('category')->nullable();   // e.g. Meat, Buns, Sauces
+            $table->string('unit_type')->nullable();  // e.g. pcs, kg, pack, box
+            $table->integer('min_stock_level')->default(10);
+            $table->integer('total_quantity')->default(0);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('products');

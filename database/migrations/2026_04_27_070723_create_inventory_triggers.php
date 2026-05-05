@@ -5,46 +5,70 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        // Trigger for increasing quantity on delivery
+        // ── Trigger 1 ─────────────────────────────────────────────
+        // AFTER INSERT on delivery_details
+        // Adds quantity_received to products.total_quantity
         DB::unprepared('
-            CREATE TRIGGER trg_AfterDeliveryInsert AFTER INSERT ON delivery_details
+            CREATE TRIGGER trg_AfterBatchInsert
+            AFTER INSERT ON delivery_details
             FOR EACH ROW
             BEGIN
-                UPDATE products SET current_quantity = current_quantity + NEW.quantity_received WHERE id = NEW.product_id;
+                UPDATE products
+                SET    total_quantity = total_quantity + NEW.quantity_received
+                WHERE  product_id = NEW.product_id;
             END
         ');
 
-        // Trigger for decreasing quantity on stock out
+        // ── Trigger 2 ─────────────────────────────────────────────
+        // BEFORE INSERT on stock_outs
+        // Prevents over-deduction: rejects the insert if quantity_removed
+        // exceeds the batch remaining_stock
         DB::unprepared('
-            CREATE TRIGGER trg_AfterStockOutInsert AFTER INSERT ON stock_outs
+            CREATE TRIGGER trg_BeforeStockOutInsert
+            BEFORE INSERT ON stock_outs
             FOR EACH ROW
             BEGIN
-                UPDATE products SET current_quantity = current_quantity - NEW.quantity_removed WHERE id = NEW.product_id;
+                DECLARE v_remaining INT DEFAULT 0;
+
+                SELECT remaining_stock
+                INTO   v_remaining
+                FROM   delivery_details
+                WHERE  delivery_detail_id = NEW.delivery_detail_id;
+
+                IF NEW.quantity_removed > v_remaining THEN
+                    SIGNAL SQLSTATE \'45000\'
+                    SET MESSAGE_TEXT = \'Over-deduction prevented: quantity_removed exceeds remaining_stock in this batch.\';
+                END IF;
             END
         ');
 
-        // Trigger for updating unit cost
+        // ── Trigger 3 ─────────────────────────────────────────────
+        // AFTER INSERT on stock_outs
+        // Deducts quantity_removed from:
+        //   1. delivery_details.remaining_stock  (batch level)
+        //   2. products.total_quantity           (product level)
         DB::unprepared('
-            CREATE TRIGGER trg_UpdateProductPrice AFTER INSERT ON delivery_details
+            CREATE TRIGGER trg_AfterStockOutInsert
+            AFTER INSERT ON stock_outs
             FOR EACH ROW
             BEGIN
-                UPDATE products SET unit_cost = NEW.unit_cost WHERE id = NEW.product_id;
+                UPDATE delivery_details
+                SET    remaining_stock = remaining_stock - NEW.quantity_removed
+                WHERE  delivery_detail_id = NEW.delivery_detail_id;
+
+                UPDATE products
+                SET    total_quantity = total_quantity - NEW.quantity_removed
+                WHERE  product_id = NEW.product_id;
             END
         ');
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_AfterDeliveryInsert');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_BeforeStockOutInsert');
         DB::unprepared('DROP TRIGGER IF EXISTS trg_AfterStockOutInsert');
-        DB::unprepared('DROP TRIGGER IF EXISTS trg_UpdateProductPrice');
+        DB::unprepared('DROP TRIGGER IF EXISTS trg_AfterBatchInsert');
     }
 };

@@ -10,7 +10,7 @@
 <?php $component->withAttributes([]); ?>
      <?php $__env->slot('header', null, []); ?> 
         <div class="flex items-center gap-3">
-            <a href="<?php echo e(route('inventory.index')); ?>" class="text-gray-400 hover:text-gray-600 transition">
+            <a href="<?php echo e(route('inventory.show', $product)); ?>" class="text-gray-400 hover:text-gray-600 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
@@ -21,7 +21,7 @@
         </div>
      <?php $__env->endSlot(); ?>
 
-    <div class="max-w-2xl mx-auto">
+    <div class="max-w-xl mx-auto">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="px-6 py-4 bg-yellow-400 flex items-center gap-3">
                 <div class="w-8 h-8 bg-black/10 rounded-lg flex items-center justify-center">
@@ -38,7 +38,6 @@
             <form action="<?php echo e(route('inventory.update', $product)); ?>" method="POST" class="p-6 space-y-5">
                 <?php echo csrf_field(); ?> <?php echo method_field('PUT'); ?>
 
-                
                 <?php if($errors->any()): ?>
                     <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
                         <p class="text-xs font-black text-red-700 uppercase mb-2">Please fix the following errors:</p>
@@ -55,47 +54,34 @@
                         Product Name <span class="text-red-500">*</span>
                     </label>
                     <input type="text" name="product_name" value="<?php echo e(old('product_name', $product->product_name)); ?>"
-                           class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold text-gray-800"
+                           class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
                            required>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                            Unit Cost (₱) <span class="text-red-500">*</span>
-                        </label>
-                        <input type="number" step="0.01" min="0" name="unit_cost" value="<?php echo e(old('unit_cost', $product->unit_cost)); ?>"
+                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Category</label>
+                        <input type="text" name="category" value="<?php echo e(old('category', $product->category)); ?>"
                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                               required>
+                               placeholder="e.g. Meat, Buns, Sauces">
                     </div>
                     <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                            Low Stock Threshold <span class="text-red-500">*</span>
-                        </label>
-                        <input type="number" min="0" name="stock_status" value="<?php echo e(old('stock_status', $product->stock_status)); ?>"
+                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">Unit Type</label>
+                        <input type="text" name="unit_type" value="<?php echo e(old('unit_type', $product->unit_type)); ?>"
                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                               required>
-                        <p class="text-[10px] text-gray-400 mt-1">Alert when stock falls below this number</p>
+                               placeholder="e.g. pcs, kg, pack, box">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                            Current Quantity <span class="text-red-500">*</span>
-                        </label>
-                        <input type="number" min="0" name="current_quantity" value="<?php echo e(old('current_quantity', $product->current_quantity)); ?>"
-                               class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                               required>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                            Expiration Date
-                        </label>
-                        <input type="date" name="expiration_date"
-                               value="<?php echo e(old('expiration_date', $product->expiration_date ? $product->expiration_date->format('Y-m-d') : '')); ?>"
-                               class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold">
-                    </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
+                        Low Stock Alert Level <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" min="0" name="min_stock_level"
+                           value="<?php echo e(old('min_stock_level', $product->min_stock_level)); ?>"
+                           class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
+                           required>
+                    <p class="text-[10px] text-gray-400 mt-1">Alert when total stock falls at or below this number.</p>
                 </div>
 
                 <div class="flex items-center justify-between pt-4 border-t border-gray-100">

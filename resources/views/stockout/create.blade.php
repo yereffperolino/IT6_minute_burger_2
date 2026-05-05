@@ -14,6 +14,7 @@
 
     <div class="max-w-2xl mx-auto">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+
             <div class="px-6 py-4 bg-yellow-400 flex items-center gap-3">
                 <div class="w-8 h-8 bg-black/10 rounded-lg flex items-center justify-center">
                     <svg class="w-4 h-4 text-red-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -22,14 +23,13 @@
                 </div>
                 <div>
                     <h3 class="font-black text-red-900 uppercase text-sm tracking-wider">Wastage / Stock Removal</h3>
-                    <p class="text-red-800 text-xs font-medium">Record items removed from inventory</p>
+                    <p class="text-red-800 text-xs font-medium">FIFO — earliest expiry batch is pre-selected</p>
                 </div>
             </div>
 
             <form action="{{ route('stockout.store') }}" method="POST" class="p-6 space-y-5">
                 @csrf
 
-                {{-- Validation Errors --}}
                 @if($errors->any())
                     <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
                         <p class="text-xs font-black text-red-700 uppercase mb-2">Please fix the following errors:</p>
@@ -41,75 +41,82 @@
                     </div>
                 @endif
 
-                {{-- Product Selection --}}
+                {{-- Step 1: Product --}}
                 <div>
                     <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
                         Select Product <span class="text-red-500">*</span>
                     </label>
-                    <select name="product_id" id="product_select"
+                    <select id="product_select" name="product_id"
                             class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
                             required>
                         <option value="">— Choose a product —</option>
                         @foreach($products as $product)
-                            <option value="{{ $product->id }}"
-                                    data-stock="{{ $product->current_quantity }}"
-                                    {{ old('product_id') == $product->id ? 'selected' : '' }}>
-                                {{ $product->product_name }} — Stock: {{ $product->current_quantity }}
+                            <option value="{{ $product->product_id }}"
+                                    {{ old('product_id') == $product->product_id ? 'selected' : '' }}>
+                                {{ $product->product_name }}
+                                @if($product->unit_type) ({{ $product->unit_type }}) @endif
+                                — {{ $product->total_quantity }} in stock
                             </option>
                         @endforeach
                     </select>
                 </div>
 
-                {{-- Stock Info Banner --}}
-                <div id="stock-info" class="hidden p-4 bg-gray-50 rounded-xl border border-gray-200">
-                    <div class="flex items-center justify-between">
+                {{-- Step 2: Batch selector (FIFO, loaded via fetch) --}}
+                <div id="batch-section" class="hidden">
+                    <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
+                        Batch <span class="text-red-500">*</span>
+                        <span class="text-[9px] text-gray-400 normal-case font-medium ml-1">— earliest expiry shown first (FIFO)</span>
+                    </label>
+
+                    <div id="batch-loading" class="hidden py-3 text-center text-xs text-gray-400 font-bold animate-pulse">
+                        Loading batches…
+                    </div>
+
+                    <div id="batch-cards" class="space-y-2"></div>
+                    <input type="hidden" name="delivery_detail_id" id="delivery_detail_id" value="{{ old('delivery_detail_id') }}">
+                </div>
+
+                {{-- Step 3: Quantity & Reason --}}
+                <div id="qty-section" class="hidden">
+                    <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Available Stock</p>
-                            <p class="text-2xl font-black text-gray-900" id="available-stock">0</p>
+                            <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
+                                Quantity to Remove <span class="text-red-500">*</span>
+                            </label>
+                            <input type="number" name="quantity_removed" id="qty_input"
+                                   min="1" value="{{ old('quantity_removed') }}"
+                                   class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-black text-lg"
+                                   placeholder="0" required>
+                            <p class="text-[10px] text-gray-400 mt-1">
+                                Available in batch: <span id="batch-available" class="font-black text-gray-700">—</span>
+                            </p>
                         </div>
-                        <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                        </svg>
-                    </div>
-                </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    {{-- Quantity --}}
-                    <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                            Quantity to Remove <span class="text-red-500">*</span>
-                        </label>
-                        <input type="number" name="quantity_removed" id="qty_input"
-                               min="1" value="{{ old('quantity_removed') }}"
-                               class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-black text-lg"
-                               placeholder="0"
-                               required>
+                        {{-- Reason dropdown --}}
+                        <div>
+                            <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
+                                Reason <span class="text-red-500">*</span>
+                            </label>
+                            <select name="reason"
+                                    class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
+                                    required>
+                                <option value="">— Select reason —</option>
+                                <option value="expired"  {{ old('reason') == 'expired'  ? 'selected' : '' }}>🗓 Expired</option>
+                                <option value="damaged"  {{ old('reason') == 'damaged'  ? 'selected' : '' }}>💥 Damaged</option>
+                                <option value="spoiled"  {{ old('reason') == 'spoiled'  ? 'selected' : '' }}>🚫 Spoiled</option>
+                            </select>
+                        </div>
                     </div>
 
-                    {{-- Reason --}}
-                    <div>
-                        <label class="block text-xs font-black text-gray-600 uppercase tracking-wider mb-1.5">
-                            Reason <span class="text-red-500">*</span>
-                        </label>
-                        <select name="reason"
-                                class="w-full rounded-xl border-gray-300 focus:ring-red-600 focus:border-red-600 shadow-sm font-bold"
-                                required>
-                            <option value="">— Select reason —</option>
-                            <option value="expired" {{ old('reason') == 'expired' ? 'selected' : '' }}>🗓 Expired</option>
-                            <option value="damaged" {{ old('reason') == 'damaged' ? 'selected' : '' }}>💥 Damaged</option>
-                            <option value="spoiled" {{ old('reason') == 'spoiled' ? 'selected' : '' }}>🚫 Spoiled</option>
-                        </select>
+                    {{-- Over-qty warning --}}
+                    <div id="qty-warning" class="hidden mt-3 p-3 bg-red-50 border border-red-200 rounded-xl">
+                        <p class="text-xs font-black text-red-700 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Quantity exceeds available stock in this batch!
+                        </p>
                     </div>
-                </div>
-
-                {{-- Warning if qty exceeds stock --}}
-                <div id="qty-warning" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl">
-                    <p class="text-xs font-black text-red-700 flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 2.502-3V5c0-1.333-.962-3-2.502-3H5.062C3.522 2 2.56 3.667 2.56 5v14c0 1.333.962 3 2.502 3z"/>
-                        </svg>
-                        Quantity exceeds available stock!
-                    </p>
                 </div>
 
                 <div class="flex items-center justify-between pt-4 border-t border-gray-100">
@@ -118,7 +125,8 @@
                         Cancel
                     </a>
                     <button type="submit" id="submit-btn"
-                            class="px-8 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-sm uppercase tracking-wider shadow-md transition-all duration-200 active:scale-95">
+                            class="px-8 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black rounded-xl text-sm uppercase tracking-wider shadow-md transition-all duration-200 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                            disabled>
                         Process Stock Out
                     </button>
                 </div>
@@ -127,34 +135,106 @@
     </div>
 
     <script>
-        const productSelect = document.getElementById('product_select');
-        const stockInfo = document.getElementById('stock-info');
-        const availableStock = document.getElementById('available-stock');
-        const qtyInput = document.getElementById('qty_input');
-        const qtyWarning = document.getElementById('qty-warning');
+        const batchesUrl = '{{ url("/stockout/batches") }}';
+        let selectedBatchStock = 0;
 
-        productSelect.addEventListener('change', function () {
-            const selected = this.options[this.selectedIndex];
-            const stock = selected.getAttribute('data-stock');
-            if (stock !== null && this.value) {
-                availableStock.textContent = stock;
-                stockInfo.classList.remove('hidden');
-                checkQty();
-            } else {
-                stockInfo.classList.add('hidden');
+        document.getElementById('product_select').addEventListener('change', function () {
+            const productId = this.value;
+            const batchSection = document.getElementById('batch-section');
+            const qtySection   = document.getElementById('qty-section');
+            const submitBtn    = document.getElementById('submit-btn');
+
+            if (!productId) {
+                batchSection.classList.add('hidden');
+                qtySection.classList.add('hidden');
+                submitBtn.disabled = true;
+                return;
             }
+
+            batchSection.classList.remove('hidden');
+            document.getElementById('batch-loading').classList.remove('hidden');
+            document.getElementById('batch-cards').innerHTML = '';
+            document.getElementById('delivery_detail_id').value = '';
+            qtySection.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            fetch(`${batchesUrl}/${productId}`)
+                .then(r => r.json())
+                .then(batches => {
+                    document.getElementById('batch-loading').classList.add('hidden');
+                    const container = document.getElementById('batch-cards');
+
+                    if (!batches.length) {
+                        container.innerHTML = '<p class="text-xs text-gray-400 font-bold italic p-3">No active batches found.</p>';
+                        return;
+                    }
+
+                    batches.forEach((b, i) => {
+                        const isExpired  = b.is_expired;
+                        const expiryText = b.expiration_date
+                            ? (isExpired ? `⚠ Expired: ${b.expiration_date}` : `Expires: ${b.expiration_date}`)
+                            : 'No expiry date';
+
+                        const card = document.createElement('label');
+                        card.className = 'batch-card flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition ' +
+                            (i === 0 ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-gray-50 hover:border-gray-300');
+                        card.innerHTML = `
+                            <input type="radio" name="_batch_radio" value="${b.id}" class="mt-1 accent-red-600" ${i === 0 ? 'checked' : ''}>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    ${i === 0 ? '<span class="text-[9px] font-black bg-red-600 text-white px-2 py-0.5 rounded-full uppercase">FIFO — Use First</span>' : ''}
+                                    ${isExpired ? '<span class="text-[9px] font-black bg-orange-500 text-white px-2 py-0.5 rounded-full uppercase">Expired</span>' : ''}
+                                </div>
+                                <p class="text-xs font-black text-gray-700">Invoice: ${b.invoice} · ${b.delivery_date}</p>
+                                <p class="text-xs font-medium text-gray-500">${expiryText}</p>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                <p class="text-lg font-black text-gray-900">${b.remaining_stock}</p>
+                                <p class="text-[10px] text-gray-400 uppercase font-bold">remaining</p>
+                            </div>`;
+
+                        card.addEventListener('click', () => selectBatch(b));
+                        container.appendChild(card);
+                    });
+
+                    // Auto-select first batch (FIFO)
+                    selectBatch(batches[0]);
+                })
+                .catch(() => {
+                    document.getElementById('batch-loading').classList.add('hidden');
+                    document.getElementById('batch-cards').innerHTML =
+                        '<p class="text-xs text-red-500 font-bold p-3">Failed to load batches. Please try again.</p>';
+                });
         });
 
-        qtyInput.addEventListener('input', checkQty);
+        function selectBatch(batch) {
+            document.getElementById('delivery_detail_id').value = batch.id;
+            selectedBatchStock = batch.remaining_stock;
+            document.getElementById('batch-available').textContent = batch.remaining_stock;
+
+            document.querySelectorAll('.batch-card').forEach(c => {
+                const radio = c.querySelector('input[type=radio]');
+                if (radio && radio.value == batch.id) {
+                    c.classList.add('border-red-400', 'bg-red-50');
+                    c.classList.remove('border-gray-200', 'bg-gray-50');
+                    radio.checked = true;
+                } else {
+                    c.classList.remove('border-red-400', 'bg-red-50');
+                    c.classList.add('border-gray-200', 'bg-gray-50');
+                }
+            });
+
+            document.getElementById('qty-section').classList.remove('hidden');
+            document.getElementById('submit-btn').disabled = false;
+            checkQty();
+        }
+
+        document.getElementById('qty_input')?.addEventListener('input', checkQty);
 
         function checkQty() {
-            const stock = parseInt(availableStock.textContent) || 0;
-            const qty = parseInt(qtyInput.value) || 0;
-            if (qty > stock && stock > 0) {
-                qtyWarning.classList.remove('hidden');
-            } else {
-                qtyWarning.classList.add('hidden');
-            }
+            const qty     = parseInt(document.getElementById('qty_input').value) || 0;
+            const warning = document.getElementById('qty-warning');
+            warning.classList.toggle('hidden', !(qty > selectedBatchStock && selectedBatchStock > 0));
         }
     </script>
 </x-app-layout>

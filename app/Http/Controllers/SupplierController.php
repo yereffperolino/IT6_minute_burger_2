@@ -21,15 +21,15 @@ class SupplierController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:suppliers',
-            'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255|unique:suppliers',
+            'supplier_name' => 'required|string|max:255|unique:suppliers,supplier_name',
+            'phone_number'  => 'nullable|string|max:20',
+            'email'         => 'nullable|email|max:255',
         ]);
 
-        Supplier::create($request->all());
+        Supplier::create($request->only('supplier_name', 'phone_number', 'email'));
 
         return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier created successfully.');
+                         ->with('success', 'Supplier created successfully.');
     }
 
     public function show(Supplier $supplier)
@@ -46,15 +46,15 @@ class SupplierController extends Controller
     public function update(Request $request, Supplier $supplier)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:suppliers,name,' . $supplier->id,
-            'phone' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255|unique:suppliers,email,' . $supplier->id,
+            'supplier_name' => 'required|string|max:255|unique:suppliers,supplier_name,' . $supplier->supplier_id . ',supplier_id',
+            'phone_number'  => 'nullable|string|max:20',
+            'email'         => 'nullable|email|max:255',
         ]);
 
-        $supplier->update($request->all());
+        $supplier->update($request->only('supplier_name', 'phone_number', 'email'));
 
         return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier updated successfully.');
+                         ->with('success', 'Supplier updated successfully.');
     }
 
     public function destroy(Supplier $supplier)
@@ -62,6 +62,6 @@ class SupplierController extends Controller
         $supplier->delete();
 
         return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier deleted successfully.');
+                         ->with('success', 'Supplier deleted successfully.');
     }
 }

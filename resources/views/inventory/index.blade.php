@@ -21,10 +21,9 @@
                     <tr class="bg-gray-800 text-white">
                         <th class="px-6 py-3.5 text-left text-[10px] font-black uppercase tracking-widest">#</th>
                         <th class="px-6 py-3.5 text-left text-[10px] font-black uppercase tracking-widest">Product Name</th>
-                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Stock</th>
-                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Threshold</th>
-                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Unit Cost</th>
-                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Expiry</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Total Stock</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Min Level</th>
+                        <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Active Batches</th>
                         <th class="px-6 py-3.5 text-center text-[10px] font-black uppercase tracking-widest">Status</th>
                         <th class="px-6 py-3.5 text-right text-[10px] font-black uppercase tracking-widest">Actions</th>
                     </tr>
@@ -36,20 +35,20 @@
                         <td class="px-6 py-3.5">
                             <span class="font-black text-sm text-gray-900 uppercase">{{ $product->product_name }}</span>
                         </td>
-                        <td class="px-6 py-3.5 text-center font-black text-base {{ $product->current_quantity <= $product->stock_status ? 'text-red-600' : 'text-gray-800' }}">
-                            {{ $product->current_quantity }}
+                        <td class="px-6 py-3.5 text-center font-black text-base
+                            {{ $product->total_quantity <= $product->min_stock_level ? 'text-red-600' : 'text-gray-800' }}">
+                            {{ $product->total_quantity }}
                         </td>
                         <td class="px-6 py-3.5 text-center text-sm font-bold text-gray-500">
-                            {{ $product->stock_status }}
-                        </td>
-                        <td class="px-6 py-3.5 text-center text-sm font-bold text-gray-600">
-                            ₱{{ number_format($product->unit_cost, 2) }}
-                        </td>
-                        <td class="px-6 py-3.5 text-center text-xs font-bold text-gray-500">
-                            {{ $product->expiration_date ? $product->expiration_date->format('M d, Y') : '—' }}
+                            {{ $product->min_stock_level }}
                         </td>
                         <td class="px-6 py-3.5 text-center">
-                            @if($product->current_quantity <= $product->stock_status)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-[10px] font-black rounded-full uppercase border border-blue-200">
+                                {{ $product->active_batches_count }} batch{{ $product->active_batches_count != 1 ? 'es' : '' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3.5 text-center">
+                            @if($product->total_quantity <= $product->min_stock_level)
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-red-100 text-red-700 text-[10px] font-black rounded-full uppercase border border-red-200">
                                     <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
                                     Low Stock
@@ -84,7 +83,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="px-6 py-16 text-center">
+                        <td colspan="7" class="px-6 py-16 text-center">
                             <div class="flex flex-col items-center gap-3 text-gray-400">
                                 <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>

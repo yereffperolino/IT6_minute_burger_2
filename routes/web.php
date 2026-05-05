@@ -13,26 +13,29 @@ Route::get('/', function () {
 });
 
 Route::middleware('auth')->group(function () {
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Inventory routes - use 'product' as parameter name for route model binding
+    // Inventory (Products) — parameter renamed to 'product' for implicit binding
     Route::resource('inventory', InventoryController::class)->parameters([
-        'inventory' => 'product'
+        'inventory' => 'product',
     ]);
 
-    // Delivery routes
+    // Delivery (Stock-In)
     Route::get('/delivery/create', [DeliveryController::class, 'create'])->name('delivery.create');
-    Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
+    Route::post('/delivery',       [DeliveryController::class, 'store'])->name('delivery.store');
 
-    // Stock Out routes
-    Route::get('/stockout/create', [StockOutController::class, 'create'])->name('stockout.create');
-    Route::post('/stockout', [StockOutController::class, 'store'])->name('stockout.store');
+    // Stock-Out
+    Route::get('/stockout/create',                    [StockOutController::class, 'create'])->name('stockout.create');
+    Route::post('/stockout',                          [StockOutController::class, 'store'])->name('stockout.store');
+    Route::get('/stockout/batches/{product}',         [StockOutController::class, 'batches'])->name('stockout.batches');
 
-    // Supplier routes
+    // Suppliers
     Route::resource('suppliers', SupplierController::class);
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // Profile
+    Route::get('/profile',    [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile',  [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 

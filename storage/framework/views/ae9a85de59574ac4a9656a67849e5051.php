@@ -40,10 +40,10 @@
                     <tr class="hover:bg-yellow-50 transition-colors duration-100">
                         <td class="px-6 py-3.5 text-xs font-bold text-gray-400"><?php echo e($loop->iteration); ?></td>
                         <td class="px-6 py-3.5">
-                            <span class="font-black text-sm text-gray-900 uppercase"><?php echo e($supplier->name); ?></span>
+                            <span class="font-black text-sm text-gray-900 uppercase"><?php echo e($supplier->supplier_name); ?></span>
                         </td>
                         <td class="px-6 py-3.5 text-sm font-medium text-gray-600">
-                            <?php echo e($supplier->phone ?? '—'); ?>
+                            <?php echo e($supplier->phone_number ?? '—'); ?>
 
                         </td>
                         <td class="px-6 py-3.5 text-sm font-medium text-gray-600">
